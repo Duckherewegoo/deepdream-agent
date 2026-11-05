@@ -24,6 +24,7 @@ DeepDream 全局配置中心 (settings.py)
    未配置 DASHSCOPE_API_KEY 且非 DEBUG_MODE 时，仅告警不阻断启动；
    生产环境如需强制阻断，可将下方 warning 改为 raise RuntimeError。
 """
+
 import logging
 import os
 
@@ -38,8 +39,7 @@ DEBUG_MODE = os.getenv("DEEPDREAM_DEBUG", "false").lower() == "true"
 # 防线前移：未配置 Key 且非调试模式时，至少在启动阶段给出明确告警
 if not DASHSCOPE_API_KEY and not DEBUG_MODE:
     logger.warning(
-        "[CONFIG] 警告：DASHSCOPE_API_KEY 未配置，真实生成功能将不可用！"
-        "如需本地调试请设置 DEEPDREAM_DEBUG=true。"
+        "[CONFIG] 警告：DASHSCOPE_API_KEY 未配置，真实生成功能将不可用！如需本地调试请设置 DEEPDREAM_DEBUG=true。"
     )
 
 
@@ -54,7 +54,7 @@ DREAM_CN_NAMES = {
     "crazy": "疯狂梦",
     "starlight": "星空梦",
     "ocean": "海洋梦",
-    "floral": "花海梦"
+    "floral": "花海梦",
 }
 
 # 梦境类型关键词映射
@@ -66,7 +66,7 @@ DREAM_KEYWORDS = {
     "crazy": ["疯狂梦", "疯狂", "迷幻", "极致", "crazy"],
     "starlight": ["星空梦", "星梦", "宇宙梦", "银河", "starlight", "星星"],
     "ocean": ["海洋梦", "深海梦", "波浪梦", "ocean", "海"],
-    "floral": ["花海梦", "花梦", "花园梦", "floral", "花"]
+    "floral": ["花海梦", "花梦", "花园梦", "floral", "花"],
 }
 
 # 各梦境类型的特征层选择
@@ -75,16 +75,13 @@ DREAM_LAYERS = {
     "sweet": ["Conv2d_3b_1x1", "Conv2d_4a_3x3"],
     "nightmare": ["Mixed_6c", "Mixed_7a", "Mixed_7b"],
     "mist": ["Mixed_5b", "Mixed_6a", "Mixed_6c", "Mixed_7a"],
-    "crazy": [
-        "Conv2d_3b_1x1", "Conv2d_4a_3x3", "Mixed_5b",
-        "Mixed_5c", "Mixed_6c", "Mixed_7b", "Mixed_7c"
-    ],
+    "crazy": ["Conv2d_3b_1x1", "Conv2d_4a_3x3", "Mixed_5b", "Mixed_5c", "Mixed_6c", "Mixed_7b", "Mixed_7c"],
     # 星空：中层 + 高层混合，产生结构感 + 纹理闪烁
     "starlight": ["Mixed_5b", "Mixed_5c", "Mixed_6a", "Mixed_6c"],
     # 海洋：低层 + 中层，强调纹理流动
     "ocean": ["Conv2d_4a_3x3", "Mixed_5b", "Mixed_5c"],
     # 花海：中层，强调繁复的纹理与色彩
-    "floral": ["Mixed_5b", "Mixed_5c", "Mixed_6a"]
+    "floral": ["Mixed_5b", "Mixed_5c", "Mixed_6a"],
 }
 
 
@@ -94,76 +91,149 @@ DREAM_LAYERS = {
 
 DREAM_CONFIGS = {
     "normal": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 3, "OCTAVE_SCALE": 0.75, "ITER_PER_OCTAVE": 80,
-        "STEP_SIZE": 0.01, "REALITY_FUSION": 0.18, "SAFE_SHIFT": True, "GRADIENT_SCALE": 1.0,
-        "GRADIENT_NOISE": 0.0, "DYNAMIC_STEP": False,
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 3,
+        "OCTAVE_SCALE": 0.75,
+        "ITER_PER_OCTAVE": 80,
+        "STEP_SIZE": 0.01,
+        "REALITY_FUSION": 0.18,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 1.0,
+        "GRADIENT_NOISE": 0.0,
+        "DYNAMIC_STEP": False,
         # 基础层权重与后处理
-        "LAYER_WEIGHT_BASE": 1.0, "LAYER_WEIGHT_SLOPE": 0.0,
-        "POST_SHARPEN": False, "POST_CONTRAST": 1.0
+        "LAYER_WEIGHT_BASE": 1.0,
+        "LAYER_WEIGHT_SLOPE": 0.0,
+        "POST_SHARPEN": False,
+        "POST_CONTRAST": 1.0,
     },
     "sweet": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 4, "OCTAVE_SCALE": 0.68, "ITER_PER_OCTAVE": 50,
-        "STEP_SIZE": 0.006, "REALITY_FUSION": 0.12, "SAFE_SHIFT": True, "GRADIENT_SCALE": 0.6,
-        "GRADIENT_NOISE": 0.003, "DYNAMIC_STEP": False,
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 4,
+        "OCTAVE_SCALE": 0.68,
+        "ITER_PER_OCTAVE": 50,
+        "STEP_SIZE": 0.006,
+        "REALITY_FUSION": 0.12,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 0.6,
+        "GRADIENT_NOISE": 0.003,
+        "DYNAMIC_STEP": False,
         # 压制深层、强化浅层 -> 负斜率
-        "LAYER_WEIGHT_BASE": 1.0, "LAYER_WEIGHT_SLOPE": -0.15,
+        "LAYER_WEIGHT_BASE": 1.0,
+        "LAYER_WEIGHT_SLOPE": -0.15,
         # 美梦专属后处理 -> 柔光、提亮、加饱和
-        "POST_BLUR": 0.8, "POST_BRIGHTNESS": 1.1, "POST_COLOR": 1.05
+        "POST_BLUR": 0.8,
+        "POST_BRIGHTNESS": 1.1,
+        "POST_COLOR": 1.05,
     },
     "nightmare": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 4, "OCTAVE_SCALE": 0.82, "ITER_PER_OCTAVE": 120,
-        "STEP_SIZE": 0.018, "REALITY_FUSION": 0.02, "SAFE_SHIFT": True, "GRADIENT_SCALE": 1.8,
-        "GRADIENT_NOISE": 0.005, "DYNAMIC_STEP": True,
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 4,
+        "OCTAVE_SCALE": 0.82,
+        "ITER_PER_OCTAVE": 120,
+        "STEP_SIZE": 0.018,
+        "REALITY_FUSION": 0.02,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 1.8,
+        "GRADIENT_NOISE": 0.005,
+        "DYNAMIC_STEP": True,
         # 动态步长线性放大 + 强化深层 -> 正斜率
-        "STEP_FACTOR": 0.6, "STEP_POWER": 1,
-        "LAYER_WEIGHT_BASE": 1.0, "LAYER_WEIGHT_SLOPE": 0.35,
+        "STEP_FACTOR": 0.6,
+        "STEP_POWER": 1,
+        "LAYER_WEIGHT_BASE": 1.0,
+        "LAYER_WEIGHT_SLOPE": 0.35,
         # 噩梦专属后处理 -> 锐化、压暗、加对比
-        "POST_SHARPEN": True, "POST_BRIGHTNESS": 0.9, "POST_CONTRAST": 1.1
+        "POST_SHARPEN": True,
+        "POST_BRIGHTNESS": 0.9,
+        "POST_CONTRAST": 1.1,
     },
     "mist": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 5, "OCTAVE_SCALE": 0.72, "ITER_PER_OCTAVE": 60,
-        "STEP_SIZE": 0.007, "REALITY_FUSION": 0.18, "SAFE_SHIFT": True, "GRADIENT_SCALE": 0.7,
-        "GRADIENT_NOISE": 0.012, "DYNAMIC_STEP": False,
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 5,
+        "OCTAVE_SCALE": 0.72,
+        "ITER_PER_OCTAVE": 60,
+        "STEP_SIZE": 0.007,
+        "REALITY_FUSION": 0.18,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 0.7,
+        "GRADIENT_NOISE": 0.012,
+        "DYNAMIC_STEP": False,
         # 噪声用 sigmoid 压制（防噪点爆炸）+ 压制深层
-        "NOISE_MOD": "sigmoid", "NOISE_FACTOR": -0.3,
-        "LAYER_WEIGHT_BASE": 1.0, "LAYER_WEIGHT_SLOPE": -0.25
+        "NOISE_MOD": "sigmoid",
+        "NOISE_FACTOR": -0.3,
+        "LAYER_WEIGHT_BASE": 1.0,
+        "LAYER_WEIGHT_SLOPE": -0.25,
     },
     "crazy": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 4, "OCTAVE_SCALE": 0.63, "ITER_PER_OCTAVE": 220,
-        "STEP_SIZE": 0.022, "REALITY_FUSION": 0.0, "SAFE_SHIFT": True, "GRADIENT_SCALE": 2.2,
-        "GRADIENT_NOISE": 0.008, "DYNAMIC_STEP": True,
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 4,
+        "OCTAVE_SCALE": 0.63,
+        "ITER_PER_OCTAVE": 220,
+        "STEP_SIZE": 0.022,
+        "REALITY_FUSION": 0.0,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 2.2,
+        "GRADIENT_NOISE": 0.008,
+        "DYNAMIC_STEP": True,
         # 噪声用 tanh 放大 + 步长平方级爆炸 + 基础权重拉高
-        "NOISE_MOD": "tanh", "NOISE_FACTOR": 0.4,
-        "STEP_FACTOR": 0.9, "STEP_POWER": 2,
-        "LAYER_WEIGHT_BASE": 1.2, "LAYER_WEIGHT_SLOPE": 0.25,
+        "NOISE_MOD": "tanh",
+        "NOISE_FACTOR": 0.4,
+        "STEP_FACTOR": 0.9,
+        "STEP_POWER": 2,
+        "LAYER_WEIGHT_BASE": 1.2,
+        "LAYER_WEIGHT_SLOPE": 0.25,
         # 疯狂梦后处理 -> 色彩爆炸
-        "POST_COLOR": 1.2
+        "POST_COLOR": 1.2,
     },
     # ===== 新梦境类型 =====
     "starlight": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 5, "OCTAVE_SCALE": 0.65, "ITER_PER_OCTAVE": 90,
-        "STEP_SIZE": 0.008, "REALITY_FUSION": 0.05, "SAFE_SHIFT": True, "GRADIENT_SCALE": 1.2,
-        "GRADIENT_NOISE": 0.015, "DYNAMIC_STEP": False,
-        "LAYER_WEIGHT_BASE": 1.0, "LAYER_WEIGHT_SLOPE": 0.1,  # 稍微偏深层
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 5,
+        "OCTAVE_SCALE": 0.65,
+        "ITER_PER_OCTAVE": 90,
+        "STEP_SIZE": 0.008,
+        "REALITY_FUSION": 0.05,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 1.2,
+        "GRADIENT_NOISE": 0.015,
+        "DYNAMIC_STEP": False,
+        "LAYER_WEIGHT_BASE": 1.0,
+        "LAYER_WEIGHT_SLOPE": 0.1,  # 稍微偏深层
         # 独有扩展参数
-        "STAR_BRIGHTNESS": 1.4
+        "STAR_BRIGHTNESS": 1.4,
     },
     "ocean": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 4, "OCTAVE_SCALE": 0.70, "ITER_PER_OCTAVE": 70,
-        "STEP_SIZE": 0.009, "REALITY_FUSION": 0.15, "SAFE_SHIFT": True, "GRADIENT_SCALE": 0.8,
-        "GRADIENT_NOISE": 0.008, "DYNAMIC_STEP": False,
-        "LAYER_WEIGHT_BASE": 1.0, "LAYER_WEIGHT_SLOPE": -0.1,
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 4,
+        "OCTAVE_SCALE": 0.70,
+        "ITER_PER_OCTAVE": 70,
+        "STEP_SIZE": 0.009,
+        "REALITY_FUSION": 0.15,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 0.8,
+        "GRADIENT_NOISE": 0.008,
+        "DYNAMIC_STEP": False,
+        "LAYER_WEIGHT_BASE": 1.0,
+        "LAYER_WEIGHT_SLOPE": -0.1,
         # 独有扩展参数
-        "WAVE_FLOW": 0.3
+        "WAVE_FLOW": 0.3,
     },
     "floral": {
-        "MAX_SIZE": 800, "OCTAVE_LAYERS": 4, "OCTAVE_SCALE": 0.72, "ITER_PER_OCTAVE": 80,
-        "STEP_SIZE": 0.012, "REALITY_FUSION": 0.08, "SAFE_SHIFT": True, "GRADIENT_SCALE": 1.0,
-        "GRADIENT_NOISE": 0.005, "DYNAMIC_STEP": False,
-        "LAYER_WEIGHT_BASE": 1.0, "LAYER_WEIGHT_SLOPE": 0.0,
+        "MAX_SIZE": 800,
+        "OCTAVE_LAYERS": 4,
+        "OCTAVE_SCALE": 0.72,
+        "ITER_PER_OCTAVE": 80,
+        "STEP_SIZE": 0.012,
+        "REALITY_FUSION": 0.08,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 1.0,
+        "GRADIENT_NOISE": 0.005,
+        "DYNAMIC_STEP": False,
+        "LAYER_WEIGHT_BASE": 1.0,
+        "LAYER_WEIGHT_SLOPE": 0.0,
         # 花海需要高饱和
-        "POST_COLOR": 1.15
-    }
+        "POST_COLOR": 1.15,
+    },
 }
 
 
@@ -171,20 +241,44 @@ DREAM_CONFIGS = {
 # 注意：以下配方尚未接入 UI，不参与强校验，仅作占位/预研用途。
 EXPERIMENTAL_DREAM_CONFIGS = {
     "psychedelic": {
-        "MAX_SIZE": 900, "OCTAVE_LAYERS": 5, "OCTAVE_SCALE": 0.6, "ITER_PER_OCTAVE": 250,
-        "STEP_SIZE": 0.025, "REALITY_FUSION": 0.0, "SAFE_SHIFT": True, "GRADIENT_SCALE": 2.5,
-        "COLOR_JITTER": 0.08, "GRADIENT_NOISE": 0.01, "DYNAMIC_STEP": True,
+        "MAX_SIZE": 900,
+        "OCTAVE_LAYERS": 5,
+        "OCTAVE_SCALE": 0.6,
+        "ITER_PER_OCTAVE": 250,
+        "STEP_SIZE": 0.025,
+        "REALITY_FUSION": 0.0,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 2.5,
+        "COLOR_JITTER": 0.08,
+        "GRADIENT_NOISE": 0.01,
+        "DYNAMIC_STEP": True,
         "PSYCHEDELIC_INTENSITY": 1.4,
     },
     "subtle": {
-        "MAX_SIZE": 700, "OCTAVE_LAYERS": 3, "OCTAVE_SCALE": 0.75, "ITER_PER_OCTAVE": 40,
-        "STEP_SIZE": 0.004, "REALITY_FUSION": 0.25, "SAFE_SHIFT": True, "GRADIENT_SCALE": 0.6,
-        "COLOR_JITTER": 0.01, "GRADIENT_NOISE": 0.002, "DYNAMIC_STEP": False,
+        "MAX_SIZE": 700,
+        "OCTAVE_LAYERS": 3,
+        "OCTAVE_SCALE": 0.75,
+        "ITER_PER_OCTAVE": 40,
+        "STEP_SIZE": 0.004,
+        "REALITY_FUSION": 0.25,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 0.6,
+        "COLOR_JITTER": 0.01,
+        "GRADIENT_NOISE": 0.002,
+        "DYNAMIC_STEP": False,
     },
     "biologic": {
-        "MAX_SIZE": 850, "OCTAVE_LAYERS": 4, "OCTAVE_SCALE": 0.7, "ITER_PER_OCTAVE": 150,
-        "STEP_SIZE": 0.018, "REALITY_FUSION": 0.03, "SAFE_SHIFT": True, "GRADIENT_SCALE": 1.8,
-        "COLOR_JITTER": 0.05, "GRADIENT_NOISE": 0.006, "DYNAMIC_STEP": True,
+        "MAX_SIZE": 850,
+        "OCTAVE_LAYERS": 4,
+        "OCTAVE_SCALE": 0.7,
+        "ITER_PER_OCTAVE": 150,
+        "STEP_SIZE": 0.018,
+        "REALITY_FUSION": 0.03,
+        "SAFE_SHIFT": True,
+        "GRADIENT_SCALE": 1.8,
+        "COLOR_JITTER": 0.05,
+        "GRADIENT_NOISE": 0.006,
+        "DYNAMIC_STEP": True,
     },
 }
 
@@ -205,10 +299,18 @@ if set(DREAM_CONFIGS.keys()) != _EXPECTED_KEYS:
 # 所有梦境必备的「基础通用参数」，允许各梦境有自己独有的扩展参数。
 # 注意：COLOR_JITTER 已被清理，不再是通用参数。
 _REQUIRED_BASE_PARAMS = {
-    "MAX_SIZE", "OCTAVE_LAYERS", "OCTAVE_SCALE", "ITER_PER_OCTAVE",
-    "STEP_SIZE", "REALITY_FUSION", "SAFE_SHIFT", "GRADIENT_SCALE",
-    "GRADIENT_NOISE", "DYNAMIC_STEP",
-    "LAYER_WEIGHT_BASE", "LAYER_WEIGHT_SLOPE",
+    "MAX_SIZE",
+    "OCTAVE_LAYERS",
+    "OCTAVE_SCALE",
+    "ITER_PER_OCTAVE",
+    "STEP_SIZE",
+    "REALITY_FUSION",
+    "SAFE_SHIFT",
+    "GRADIENT_SCALE",
+    "GRADIENT_NOISE",
+    "DYNAMIC_STEP",
+    "LAYER_WEIGHT_BASE",
+    "LAYER_WEIGHT_SLOPE",
 }
 
 # 基础参数类型契约，防止 "0.01" / "True" 这类手滑。
@@ -238,9 +340,7 @@ for dream_type, cfg in DREAM_CONFIGS.items():
         value = cfg[param]
         # bool 是 int 的子类，需要单独防护，避免把 True/False 当成数值
         if expected_type is int and isinstance(value, bool):
-            raise TypeError(
-                f"[CONFIG ERROR] {dream_type}.{param} 类型错误：期望 int，实际 bool ({value!r})"
-            )
+            raise TypeError(f"[CONFIG ERROR] {dream_type}.{param} 类型错误：期望 int，实际 bool ({value!r})")
         if not isinstance(value, expected_type):
             raise TypeError(
                 f"[CONFIG ERROR] {dream_type}.{param} 类型错误："

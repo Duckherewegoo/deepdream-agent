@@ -16,6 +16,7 @@
   - 知识库数据外置：所有梦境科普内容存放在 ../knowledges/*.md，
     代码中不硬编码任何文本，便于内容迭代与扩展。
 """
+
 import json
 import logging
 import os
@@ -31,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 # ================= 全局状态 =================
 _dream_generator: DeepDreamGenerator | None = None
-_generator_lock = threading.Lock()   # 只保护「实例化」，防止重复加载模型
+_generator_lock = threading.Lock()  # 只保护「实例化」，防止重复加载模型
 
 # 跨模块共享的 GPU 推理锁。node/dream_gen_node.py 与 chat_service 复现路径
 # 都会 import 这把锁，保证所有生成入口串行访问 GPU。
@@ -89,6 +90,7 @@ def _is_oom_error(exc: BaseException) -> bool:
 
 # ================= 工具：生成梦境 =================
 
+
 @tool
 def generate_dream(dream_type: str, user_image_path: str) -> str:
     """生成 DeepDream 梦境图片。
@@ -102,9 +104,7 @@ def generate_dream(dream_type: str, user_image_path: str) -> str:
         包含 success、type、type_cn、path、msg 字段的 JSON 字符串。
     """
     if not user_image_path or not os.path.exists(user_image_path):
-        return _build_json_response(
-            {"success": False, "msg": "图片不存在", "dream_type": dream_type}
-        )
+        return _build_json_response({"success": False, "msg": "图片不存在", "dream_type": dream_type})
 
     if dream_type not in DREAM_CONFIGS:
         logger.warning(f"[TOOL] 未知梦境类型 {dream_type!r}，降级为 normal")
@@ -119,9 +119,7 @@ def generate_dream(dream_type: str, user_image_path: str) -> str:
             # 防止 clear_cache 与另一线程的推理并发。
             with inference_lock:
                 generator = get_dream_generator(clear_cache=(attempt > 0))
-                output_path = generator.generate(
-                    user_image_path, dream_type, output_dir=_output_dir
-                )
+                output_path = generator.generate(user_image_path, dream_type, output_dir=_output_dir)
             return _build_json_response(
                 {
                     "success": True,
@@ -135,17 +133,14 @@ def generate_dream(dream_type: str, user_image_path: str) -> str:
             if attempt == 0 and _is_oom_error(e):
                 logger.warning(f"[TOOL] 疑似显存不足，清理缓存后重试: {e}")
                 continue
-            logger.exception(
-                f"[TOOL] {dream_cn} 生成失败（第 {attempt + 1} 次尝试）: {e}"
-            )
+            logger.exception(f"[TOOL] {dream_cn} 生成失败（第 {attempt + 1} 次尝试）: {e}")
             break
 
-    return _build_json_response(
-        {"success": False, "msg": "生成失败", "dream_type": dream_type}
-    )
+    return _build_json_response({"success": False, "msg": "生成失败", "dream_type": dream_type})
 
 
 # ================= 工具：梦境知识库 =================
+
 
 @tool
 def get_dream_knowledge(topic: str = "all") -> str:
@@ -192,12 +187,8 @@ def get_dream_knowledge(topic: str = "all") -> str:
             content = available_topics[topic].read_text(encoding="utf-8")
         except OSError as e:
             logger.error(f"[TOOL] 读取知识库文件失败 {available_topics[topic]}: {e}")
-            return _build_json_response(
-                {"success": False, "msg": f"读取主题 {topic} 失败"}
-            )
-        return _build_json_response(
-            {"success": True, "topic": topic, "content": content}
-        )
+            return _build_json_response({"success": False, "msg": f"读取主题 {topic} 失败"})
+        return _build_json_response({"success": True, "topic": topic, "content": content})
 
     return _build_json_response(
         {

@@ -1,4 +1,5 @@
 """意图识别节点 - 检测用户输入中的关键词，判断是否需要生成梦境"""
+
 import logging
 import os
 
@@ -69,4 +70,3 @@ def should_generate_dream(state: AgentState) -> str:
 
     logger.info("[ROUTE] 路由决策 -> 进入 [LLM 聊天] 分支")
     return "llm"
-

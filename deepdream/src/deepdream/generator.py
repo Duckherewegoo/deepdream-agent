@@ -41,7 +41,7 @@ class FeatureExtractor(nn.Module):
         super().__init__()
         self.model = model
         self.target_layers = list(target_layers)  # 保持浅层到深层的顺序
-        self._target_set = set(target_layers)     # 用于 O(1) 查找
+        self._target_set = set(target_layers)  # 用于 O(1) 查找
         self.features = {}
 
         self.children = list(self.model.named_children())
@@ -83,10 +83,7 @@ class DeepDreamGenerator:
         # 2. 加载模型并冻结权重
         try:
             logger.info("[DREAM] 正在加载 InceptionV3 模型...")
-            self.model = models.inception_v3(
-                weights=models.Inception_V3_Weights.IMAGENET1K_V1,
-                transform_input=False
-            )
+            self.model = models.inception_v3(weights=models.Inception_V3_Weights.IMAGENET1K_V1, transform_input=False)
             self.model.eval()
             self.model.to(self.device)
             for param in self.model.parameters():
@@ -96,16 +93,19 @@ class DeepDreamGenerator:
             raise RuntimeError(f"无法初始化 DeepDream 模型: {e}") from e
 
         # 3. 预处理与反预处理
-        self.preprocess = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-        ])
-        self.denormalize = transforms.Compose([
-            transforms.Normalize(
-                mean=[-0.485 / 0.229, -0.456 / 0.224, -0.406 / 0.225],
-                std=[1 / 0.229, 1 / 0.224, 1 / 0.225]
-            ),
-        ])
+        self.preprocess = transforms.Compose(
+            [
+                transforms.ToTensor(),
+                transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+            ]
+        )
+        self.denormalize = transforms.Compose(
+            [
+                transforms.Normalize(
+                    mean=[-0.485 / 0.229, -0.456 / 0.224, -0.406 / 0.225], std=[1 / 0.229, 1 / 0.224, 1 / 0.225]
+                ),
+            ]
+        )
 
         # 4. 特征提取器缓存池
         self._layer_extractors: dict[tuple, FeatureExtractor] = {}
@@ -199,8 +199,15 @@ class DeepDreamGenerator:
 
         return loss
 
-    def _dream_step(self, image: torch.Tensor, extractor: FeatureExtractor, cfg: dict,
-                    dream_type: str, octave_idx: int, iter_idx: int) -> torch.Tensor:
+    def _dream_step(
+        self,
+        image: torch.Tensor,
+        extractor: FeatureExtractor,
+        cfg: dict,
+        dream_type: str,
+        octave_idx: int,
+        iter_idx: int,
+    ) -> torch.Tensor:
         """执行一次完整的“幻觉迭代”（前向 -> 算 Loss -> 反向求梯度 -> 修改图像）"""
         progress = iter_idx / max(cfg.get("ITER_PER_OCTAVE", 80) - 1, 1)
         step_size = float(cfg.get("STEP_SIZE", 0.01))
@@ -208,7 +215,7 @@ class DeepDreamGenerator:
         if cfg.get("DYNAMIC_STEP", False):
             factor = float(cfg.get("STEP_FACTOR", 0.3))
             power = float(cfg.get("STEP_POWER", 1))
-            step_size *= (1 + factor * (progress ** power))
+            step_size *= 1 + factor * (progress**power)
 
         img = image.detach().clone().requires_grad_(True)
         shift_x, shift_y = 0, 0
@@ -255,8 +262,9 @@ class DeepDreamGenerator:
 
         return torch.clamp(img, -3, 3)
 
-    def _generate_base(self, image: torch.Tensor, extractor: FeatureExtractor,
-                       cfg: dict, dream_type: str) -> torch.Tensor:
+    def _generate_base(
+        self, image: torch.Tensor, extractor: FeatureExtractor, cfg: dict, dream_type: str
+    ) -> torch.Tensor:
         """多尺度金字塔生成（先在小图上抓宏观结构，再在大图上抠细节）"""
         _, _, h, w = image.shape
 
@@ -267,14 +275,15 @@ class DeepDreamGenerator:
         except (ValueError, TypeError):
             octave_layers, iter_per_octave, octave_scale = 3, 80, 0.75
 
-        shapes = [self._align_size(int(h * (octave_scale ** i)), int(w * (octave_scale ** i)))
-                  for i in range(octave_layers)][::-1]
+        shapes = [
+            self._align_size(int(h * (octave_scale**i)), int(w * (octave_scale**i))) for i in range(octave_layers)
+        ][::-1]
 
-        current_img = F.interpolate(image, size=shapes[0], mode='bilinear', align_corners=False)
+        current_img = F.interpolate(image, size=shapes[0], mode="bilinear", align_corners=False)
         logger.info(f"[DREAM] 开始多尺度生成 | 共 {len(shapes)} 层 | 每层 {iter_per_octave} 次迭代")
 
         for octave_idx, size in enumerate(shapes):
-            current_img = F.interpolate(current_img, size=size, mode='bilinear', align_corners=False)
+            current_img = F.interpolate(current_img, size=size, mode="bilinear", align_corners=False)
             logger.info(f"[DREAM] 正在处理第 {octave_idx + 1}/{len(shapes)} 层 (尺寸: {size[0]}x{size[1]})...")
 
             for i in range(iter_per_octave):
@@ -282,14 +291,18 @@ class DeepDreamGenerator:
 
         orig_h, orig_w = self._align_size(h, w)
         logger.info("[DREAM] 正在还原至原图尺寸...")
-        return F.interpolate(current_img, size=(orig_h, orig_w), mode='bilinear', align_corners=False)
+        return F.interpolate(current_img, size=(orig_h, orig_w), mode="bilinear", align_corners=False)
 
     # ==================== 公共接口 ====================
 
-    def generate(self, input_path: str, dream_type: str = "normal",
-                 output_dir: str = "./dream_outputs",
-                 custom_cfg: dict | None = None,
-                 custom_layers: list[str] | None = None) -> str:
+    def generate(
+        self,
+        input_path: str,
+        dream_type: str = "normal",
+        output_dir: str = "./dream_outputs",
+        custom_cfg: dict | None = None,
+        custom_layers: list[str] | None = None,
+    ) -> str:
         """最外层入口：读图 -> 生成 -> 存图 -> 存 meta 文件"""
         start_time = time.time()
         img_tensor = None
@@ -321,8 +334,9 @@ class DeepDreamGenerator:
             result_img = self._post_process(result_img, cfg)
             result_img.save(output_path, format="PNG", optimize=True)
 
-            serializable_cfg = {k: v if isinstance(v, (int, float, str, bool, list, dict)) else str(v)
-                                for k, v in cfg.items()}
+            serializable_cfg = {
+                k: v if isinstance(v, (int, float, str, bool, list, dict)) else str(v) for k, v in cfg.items()
+            }
             meta_data = {
                 "dream_type": dream_type,
                 "input_image": os.path.basename(input_path),
@@ -331,7 +345,7 @@ class DeepDreamGenerator:
                 "config": serializable_cfg,
                 "layers_used": layer_names,
                 "device": str(self.device),
-                "generation_time_sec": round(time.time() - start_time, 2)
+                "generation_time_sec": round(time.time() - start_time, 2),
             }
 
             with open(meta_path, "w", encoding="utf-8") as f:

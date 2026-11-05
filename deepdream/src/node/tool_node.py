@@ -1,4 +1,5 @@
 """工具执行节点"""
+
 import json
 import logging
 import time
@@ -81,16 +82,20 @@ def tool_node(state: AgentState) -> dict[str, Any]:
                 {"success": False, "error": error_msg},
                 ensure_ascii=False,
             )
-            tool_results.append({
-                "tool_name": tool_name,
-                "success": False,
-                "error": error_msg,
-            })
-            tool_messages.append(ToolMessage(
-                content=result,
-                tool_call_id=tool_call_id,
-                name=tool_name,
-            ))
+            tool_results.append(
+                {
+                    "tool_name": tool_name,
+                    "success": False,
+                    "error": error_msg,
+                }
+            )
+            tool_messages.append(
+                ToolMessage(
+                    content=result,
+                    tool_call_id=tool_call_id,
+                    name=tool_name,
+                )
+            )
             continue
 
         # 查找并执行工具
@@ -102,55 +107,57 @@ def tool_node(state: AgentState) -> dict[str, Any]:
                 {"success": False, "error": error_msg},
                 ensure_ascii=False,
             )
-            tool_results.append({
-                "tool_name": tool_name,
-                "success": False,
-                "error": error_msg,
-            })
+            tool_results.append(
+                {
+                    "tool_name": tool_name,
+                    "success": False,
+                    "error": error_msg,
+                }
+            )
         else:
             start_time = time.time()
             try:
                 result = tool.invoke(arguments)
                 elapsed = time.time() - start_time
                 logger.info(f"[TOOL] {tool_name} 执行成功 | 耗时: {elapsed:.2f}s")
-                tool_results.append({
-                    "tool_name": tool_name,
-                    "success": True,
-                    "result": result,
-                })
+                tool_results.append(
+                    {
+                        "tool_name": tool_name,
+                        "success": True,
+                        "result": result,
+                    }
+                )
             except Exception as e:
                 elapsed = time.time() - start_time
                 # 关键：完整堆栈进后台日志，结果里只给用户看友好信息
-                logger.exception(
-                    f"[TOOL] ❌ {tool_name} 执行异常 | 耗时: {elapsed:.2f}s"
-                )
+                logger.exception(f"[TOOL] ❌ {tool_name} 执行异常 | 耗时: {elapsed:.2f}s")
                 error_result = json.dumps(
                     {"success": False, "error": str(e)},
                     ensure_ascii=False,
                 )
                 result = error_result
-                tool_results.append({
-                    "tool_name": tool_name,
-                    "success": False,
-                    "error": str(e),
-                })
+                tool_results.append(
+                    {
+                        "tool_name": tool_name,
+                        "success": False,
+                        "error": str(e),
+                    }
+                )
 
         # 统一创建 ToolMessage
-        tool_messages.append(ToolMessage(
-            content=result,
-            tool_call_id=tool_call_id,
-            name=tool_name,
-        ))
+        tool_messages.append(
+            ToolMessage(
+                content=result,
+                tool_call_id=tool_call_id,
+                name=tool_name,
+            )
+        )
 
-    logger.info(
-        f"[NODE] 工具执行节点完成 | 成功写入 {len(tool_messages)} 条 ToolMessage"
-    )
+    logger.info(f"[NODE] 工具执行节点完成 | 成功写入 {len(tool_messages)} 条 ToolMessage")
 
     # 核心修复：返回增量字典，让 LangGraph 自动合并
-    return {
-        "messages": tool_messages,
-        "tool_results": tool_results
-    }
+    return {"messages": tool_messages, "tool_results": tool_results}
+
 
 def should_continue(state: AgentState) -> str:
     """条件判断节点 - 决定是否继续执行工具循环"""
@@ -172,4 +179,3 @@ def should_continue(state: AgentState) -> str:
 
     logger.info("[ROUTE] 无工具调用 -> end")
     return "end"
-

@@ -57,9 +57,9 @@ def parse_meta_value(v: Any) -> Any:
     # 4. 复合数据结构解析 (列表 [] / 字典 {} / 元组 ())
     # 只要首尾符号对得上，就尝试用 literal_eval 解析
     if (
-        (v_stripped.startswith("[") and v_stripped.endswith("]")) or
-        (v_stripped.startswith("{") and v_stripped.endswith("}")) or
-        (v_stripped.startswith("(") and v_stripped.endswith(")"))
+        (v_stripped.startswith("[") and v_stripped.endswith("]"))
+        or (v_stripped.startswith("{") and v_stripped.endswith("}"))
+        or (v_stripped.startswith("(") and v_stripped.endswith(")"))
     ):
         try:
             # 核心安全机制：绝不使用 eval()
@@ -72,6 +72,7 @@ def parse_meta_value(v: Any) -> Any:
 
     # 5. 其他情况，原样返回（注意：返回的是原始带空格的 v，以保持数据原貌）
     return v
+
 
 def load_dream_meta(image_path: str | None) -> dict[str, Any]:
     """根据图片路径加载对应的 .meta.json"""
@@ -92,9 +93,7 @@ def load_dream_meta(image_path: str | None) -> dict[str, Any]:
 
         # 反序列化 config 里的参数
         if isinstance(meta, dict) and isinstance(meta.get("config"), dict):
-            meta["config"] = {
-                k: parse_meta_value(v) for k, v in meta["config"].items()
-            }
+            meta["config"] = {k: parse_meta_value(v) for k, v in meta["config"].items()}
 
         return meta
 

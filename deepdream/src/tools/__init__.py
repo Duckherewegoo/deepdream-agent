@@ -1,4 +1,5 @@
 """工具模块"""
+
 from .calculator import scientific_calculator
 from .dream_gen import generate_dream, get_dream_knowledge, set_output_dir
 from .weather import get_weather

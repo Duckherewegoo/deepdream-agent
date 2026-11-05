@@ -2,6 +2,7 @@
 layout.py — 页面布局与事件绑定
 组装 Gradio 组件，并绑定业务逻辑服务层。
 """
+
 import logging
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
     from deepdream.src.services.chat_service import ChatService
 
 logger = logging.getLogger(__name__)
+
 
 def create_ui(chat_service: "ChatService") -> gr.Blocks:
     """
@@ -29,10 +31,7 @@ def create_ui(chat_service: "ChatService") -> gr.Blocks:
 
         with gr.Row():
             status_box = gr.Textbox(label="📊 当前状态", interactive=False)
-            log_box = gr.Textbox(
-                label="📜 算法实时日志", interactive=False,
-                lines=6, autoscroll=True, container=True
-            )
+            log_box = gr.Textbox(label="📜 算法实时日志", interactive=False, lines=6, autoscroll=True, container=True)
 
         with gr.Row():
             # ================= 左列：输入区 =================
@@ -90,27 +89,23 @@ def create_ui(chat_service: "ChatService") -> gr.Blocks:
             # 返回多一个空字符串给 output_text
             return None, "", "等待输入...", None, "", "等待输入...", "", ""
 
-
-
         # ================= 绑定事件 =================
         # 定时刷新日志
         timer = gr.Timer(0.5, active=True)
         timer.tick(fn=get_ui_logs, outputs=log_box)
         clear_btn.click(
             clear_all,
-            outputs=[user_img, user_input, status_box, output_img, output_text, meta_card, log_box, reproduce_img]
+            outputs=[user_img, user_input, status_box, output_img, output_text, meta_card, log_box, reproduce_img],
         )
 
         submit_btn.click(
             handle_chat,
             inputs=[user_input, user_img],
-            outputs=[output_text, output_img, status_box, meta_card, log_box]
+            outputs=[output_text, output_img, status_box, meta_card, log_box],
         )
 
         reproduce_btn.click(
-            handle_reproduce,
-            inputs=[output_img, reproduce_img],
-            outputs=[output_img, meta_card, log_box]
+            handle_reproduce, inputs=[output_img, reproduce_img], outputs=[output_img, meta_card, log_box]
         )
 
     logger.info("Gradio 界面创建完成")

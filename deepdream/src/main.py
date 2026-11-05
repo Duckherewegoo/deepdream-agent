@@ -5,6 +5,7 @@ main.py — DeepDream 梦境生成助手（程序入口）
 ⚠️ 职责说明：
 本文件只负责“组装依赖”与“启动服务”，不包含任何具体的 UI 布局或业务逻辑。
 """
+
 import logging
 import os
 import sys
@@ -62,12 +63,7 @@ def main():
     logger.info("访问地址: http://127.0.0.1:7860")
 
     demo.launch(
-        server_name="0.0.0.0",
-        server_port=7860,
-        share=False,
-        show_error=True,
-        quiet=True,
-        theme=gr.themes.Soft()
+        server_name="0.0.0.0", server_port=7860, share=False, show_error=True, quiet=True, theme=gr.themes.Soft()
     )
 
 

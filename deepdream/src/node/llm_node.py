@@ -1,4 +1,5 @@
 """LLM 节点 - 使用 dashscope 官方 SDK 调用千问"""
+
 import logging
 import os
 import random
@@ -32,9 +33,7 @@ def init_dashscope():
     # 与 settings.py 的 DEBUG_MODE 语义保持一致
     debug_mode = os.getenv("DEEPDREAM_DEBUG", "false").lower() == "true"
     if debug_mode:
-        logger.warning(
-            "[INIT] 未配置 DASHSCOPE_API_KEY（DEEPDREAM_DEBUG=true），真实生成功能将不可用"
-        )
+        logger.warning("[INIT] 未配置 DASHSCOPE_API_KEY（DEEPDREAM_DEBUG=true），真实生成功能将不可用")
         return ""
     raise ValueError("[INIT] 未找到 DASHSCOPE_API_KEY 环境变量！（生产环境必须配置）")
 
@@ -79,6 +78,7 @@ def build_dream_tone(meta: dict) -> str:
 
     return "；".join(tone)
 
+
 def _extract_text(content: Any) -> str:
     """将 LangChain 可能包含的 list 多模态内容，安全降维为纯字符串"""
     if isinstance(content, str):
@@ -114,17 +114,11 @@ def _prepare_messages(messages: list) -> list:
             continue
 
         elif isinstance(msg, ToolMessage):
-            msg_list.append({
-                "role": "user",
-                "content": f"[系统工具返回结果: {content_str}]"
-            })
+            msg_list.append({"role": "user", "content": f"[系统工具返回结果: {content_str}]"})
 
         else:
             # 未知消息类型（如 FunctionMessage 等）兜底打包，绝不静默丢失
-            msg_list.append({
-                "role": "user",
-                "content": f"[系统附加消息({type(msg).__name__}): {content_str}]"
-            })
+            msg_list.append({"role": "user", "content": f"[系统附加消息({type(msg).__name__}): {content_str}]"})
 
     return msg_list
 
@@ -143,10 +137,9 @@ def llm_node(state: AgentState) -> dict[str, Any]:
     # 构建当前用户输入与系统上下文
     current_input = user_input
     if output_image_path and dream_type:
-        dream_cn = {
-            "normal": "正常梦", "sweet": "美梦", "nightmare": "噩梦",
-            "mist": "迷雾梦", "crazy": "疯狂梦"
-        }.get(dream_type, dream_type)
+        dream_cn = {"normal": "正常梦", "sweet": "美梦", "nightmare": "噩梦", "mist": "迷雾梦", "crazy": "疯狂梦"}.get(
+            dream_type, dream_type
+        )
 
         meta = load_dream_meta(output_image_path)
         is_real_generated = bool(meta) and "config" in meta
@@ -177,7 +170,7 @@ def llm_node(state: AgentState) -> dict[str, Any]:
             response = Generation.call(
                 model=LLM,
                 messages=msg_list,
-                result_format='message',
+                result_format="message",
                 temperature=LLM_TEMP,
                 top_p=LLM_TOP,
                 enable_search=LLM_SEARCH,
@@ -191,7 +184,7 @@ def llm_node(state: AgentState) -> dict[str, Any]:
                 return {
                     "messages": [AIMessage(content=ai_content)],
                     "status": "回复生成完成",
-                    "loop_count": current_loop + 1
+                    "loop_count": current_loop + 1,
                 }
             else:
                 raise RuntimeError(f"API返回错误码 {response.status_code}: {response.message}")
@@ -203,19 +196,14 @@ def llm_node(state: AgentState) -> dict[str, Any]:
             if attempt == max_retries:
                 error_msg = "大模型服务暂时不可用，请稍后再试。"
                 logger.error(f"[LLM] 最终失败: {e!s}")
-                return {
-                    "messages": [AIMessage(content=error_msg)],
-                    "error": error_msg,
-                    "status": "出错了"
-                }
+                return {"messages": [AIMessage(content=error_msg)], "error": error_msg, "status": "出错了"}
 
             # 指数退避 + Jitter
             # attempt 0 -> 睡 1~2 秒
             # attempt 1 -> 睡 2~3 秒
-            delay = (2 ** attempt) + random.uniform(0, 1)
+            delay = (2**attempt) + random.uniform(0, 1)
             logger.warning(f"[LLM] 触发退避，等待 {delay:.2f} 秒后重试...")
             time.sleep(delay)
 
     # 理论上进不来，但为了类型检查，给个兜底
     return {"status": "未知状态"}
-

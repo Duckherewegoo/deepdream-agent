@@ -2,6 +2,7 @@
 logger_setup.py — 日志基础设施
 提供标准 logging 配置，并支持将日志实时推送到 Gradio UI。
 """
+
 import logging
 import sys
 import threading
@@ -11,6 +12,7 @@ from collections import deque
 _ui_logs = deque(maxlen=300)
 _logger = logging.getLogger(__name__)
 _logs_lock = threading.Lock()
+
 
 class GradioUIHandler(logging.Handler):
     """
@@ -56,14 +58,8 @@ def setup_logger(level=logging.INFO):
         return
 
     # 1. 定义格式
-    console_fmt = logging.Formatter(
-        "%(asctime)s | %(levelname)-5s | %(name)s | %(message)s",
-        datefmt="%H:%M:%S"
-    )
-    ui_fmt = logging.Formatter(
-        "%(asctime)s [%(levelname)s] %(message)s",
-        datefmt="%H:%M:%S"
-    )
+    console_fmt = logging.Formatter("%(asctime)s | %(levelname)-5s | %(name)s | %(message)s", datefmt="%H:%M:%S")
+    ui_fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 
     # 2. 控制台 Handler
     console_handler = logging.StreamHandler(sys.stdout)

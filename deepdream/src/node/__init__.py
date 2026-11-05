@@ -1,4 +1,5 @@
 """节点模块"""
+
 from .dream_gen_node import (
     dream_gen_node,
     get_dream_generator,
@@ -17,20 +18,17 @@ from .tool_node import (
 __all__ = [
     # 梦境生成节点
     "dream_gen_node",
-
     "get_dream_generator",
     "get_output_image_path",
     "init_dashscope",
     # 意图识别节点
     "intent_node",
-
     # LLM 节点
     "llm_node",
     # 输出节点
     "output_node",
     "should_continue",
     "should_generate_dream",
-
     # 工具节点
     "tool_node",
 ]

@@ -1,4 +1,5 @@
 """梦境生成节点 - 调用 DeepDream 生成梦境图片"""
+
 import logging
 import os
 import time
@@ -15,6 +16,7 @@ logger = logging.getLogger(__name__)
 
 # ================= 核心节点逻辑 =================
 
+
 def dream_gen_node(state: AgentState) -> dict:
     """梦境生成节点 - 调用 DeepDream 生成梦境图片"""
     logger.info("[NODE] 梦境生成节点开始执行")
@@ -28,10 +30,7 @@ def dream_gen_node(state: AgentState) -> dict:
     if not image_path or not os.path.exists(image_path):
         error_msg = "原图不存在，无法生成梦境"
         logger.error(f"[DREAM] {error_msg} | Path: {image_path}")
-        return {
-            "error": error_msg,
-            "status": "生成失败：原图丢失"
-        }
+        return {"error": error_msg, "status": "生成失败：原图丢失"}
 
     # 2. 类型降级校验（把修改逻辑提前，保证后续不管怎么返回，类型都是对的）
     if dream_type not in DREAM_CONFIGS:
@@ -50,11 +49,7 @@ def dream_gen_node(state: AgentState) -> dict:
             logger.info(f"[DREAM] 拿到 GPU 锁，开始生成 | 输出目录: {output_dir}")
             start_time = time.time()
 
-            output_path = generator.generate(
-                image_path,
-                dream_type,
-                output_dir=output_dir
-            )
+            output_path = generator.generate(image_path, dream_type, output_dir=output_dir)
 
             elapsed = time.time() - start_time
             logger.info(f"[DREAM] 生成流程结束 | 耗时: {elapsed:.2f}s")
@@ -67,7 +62,7 @@ def dream_gen_node(state: AgentState) -> dict:
                 "output_image_path": output_path,
                 "dream_type": dream_type,  # 回传降级后的真实类型
                 "status": f"{dream_cn}生成完成！",
-                "error": None  # 清空之前的错误
+                "error": None,  # 清空之前的错误
             }
         else:
             error_msg = "算法执行完毕，但输出文件不存在"
@@ -76,7 +71,7 @@ def dream_gen_node(state: AgentState) -> dict:
                 "dream_type": dream_type,  # 失败也回传
                 "error": error_msg,
                 "output_image_path": None,
-                "status": "生成失败：无输出文件"
+                "status": "生成失败：无输出文件",
             }
 
     except Exception as e:
@@ -86,5 +81,5 @@ def dream_gen_node(state: AgentState) -> dict:
             "dream_type": dream_type,  # 异常也回传
             "error": error_msg,
             "output_image_path": None,
-            "status": "生成出错了"
+            "status": "生成出错了",
         }

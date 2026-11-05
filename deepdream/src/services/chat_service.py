@@ -2,6 +2,7 @@
 chat_service.py — 业务逻辑层
 负责协调 UI 与底层的 Agent/Generator，处理文件落盘与异常捕获。
 """
+
 import logging
 import os
 import traceback
@@ -15,11 +16,13 @@ from PIL import Image
 
 logger = logging.getLogger(__name__)
 
+
 class ChatService:
     """
     聊天与图像生成的核心服务。
     隔离 UI 层与底层模型逻辑。
     """
+
     def __init__(self, agent: DreamAgent, upload_dir: str):
         self.agent = agent
         self.upload_dir = upload_dir
@@ -31,9 +34,7 @@ class ChatService:
         """处理聊天与图像生成请求。"""
         try:
             logger.info(f"接收到用户指令: {user_text[:20]}...")
-            response_text, output_image_path, final_state = self.agent.chat(
-                user_text, user_image
-            )
+            response_text, output_image_path, final_state = self.agent.chat(user_text, user_image)
 
             status_text = final_state.get("status", "处理完成")
             output_image = None
@@ -54,7 +55,7 @@ class ChatService:
                 "image": output_image,
                 "status": status_text,
                 "meta": meta,
-                "error_msg": ""
+                "error_msg": "",
             }
 
         except Exception as e:
@@ -65,7 +66,7 @@ class ChatService:
                 "image": None,
                 "status": "出错了",
                 "meta": {},
-                "error_msg": str(e)
+                "error_msg": str(e),
             }
 
     def reproduce_dream(self, original_img: Image.Image, new_upload_img: Image.Image = None) -> dict[str, Any]:
@@ -84,11 +85,11 @@ class ChatService:
 
             # 如果传了新图，保存新图；否则复用原输入图
             if new_upload_img:
-                temp_path = os.path.join(self.upload_dir, f"temp_repro_{uuid.uuid4().hex[:6]}.png") # 随机防覆盖
+                temp_path = os.path.join(self.upload_dir, f"temp_repro_{uuid.uuid4().hex[:6]}.png")  # 随机防覆盖
                 new_upload_img.save(temp_path)
                 input_path = temp_path
             else:
-                input_path = getattr(self, "last_input_path", None) or self.last_output_path # 优先用上次的输入图
+                input_path = getattr(self, "last_input_path", None) or self.last_output_path  # 优先用上次的输入图
 
             # 调用单例生成器，不再耗费额外显存
             generator = get_dream_generator()
@@ -97,7 +98,7 @@ class ChatService:
                     input_path=input_path,
                     dream_type=meta.get("dream_type", "normal"),
                     custom_cfg=meta.get("config", {}),
-                    custom_layers=meta.get("layers_used", [])
+                    custom_layers=meta.get("layers_used", []),
                 )
 
             img_temp = Image.open(output_path)
@@ -109,18 +110,8 @@ class ChatService:
             # 更新缓存路径
             self.last_output_path = output_path
 
-            return {
-                "success": True,
-                "image": new_img,
-                "meta": new_meta,
-                "error_msg": ""
-            }
+            return {"success": True, "image": new_img, "meta": new_meta, "error_msg": ""}
 
         except Exception as e:
             logger.error(f"复现执行出错: {e}\n{traceback.format_exc()}")
-            return {
-                "success": False,
-                "image": None,
-                "meta": {},
-                "error_msg": str(e)
-            }
+            return {"success": False, "image": None, "meta": {}, "error_msg": str(e)}

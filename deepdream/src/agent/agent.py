@@ -1,4 +1,5 @@
 """Agent 逻辑 - 梦境生成助手（重构优化版）"""
+
 import logging
 import os
 import uuid
@@ -27,6 +28,7 @@ class DreamAgent:
 
         # 让 LLM 工具路径与主路径写同一目录
         from ..tools.dream_gen import set_output_dir as _set_tool_output_dir
+
         _set_tool_output_dir(self.output_dir)
 
         init_dashscope()
@@ -48,7 +50,7 @@ class DreamAgent:
                 idx = text_lower.find(keyword.lower())
                 if idx != -1:
                     # 往前看 2 个字符，判断有没有否定词
-                    prefix = text_lower[max(0, idx - 2):idx]
+                    prefix = text_lower[max(0, idx - 2) : idx]
                     if any(neg in prefix for neg in ["不", "别", "没", "非"]):
                         continue  # 如果是否定词，跳过这个匹配
                     matches.append((keyword, dream_type))
@@ -87,7 +89,6 @@ class DreamAgent:
 
         # 获取输出文本
         final_output = final_state.get("final_output", "抱歉，处理失败。")
-
 
         output_image_path = get_output_image_path(final_state)
 

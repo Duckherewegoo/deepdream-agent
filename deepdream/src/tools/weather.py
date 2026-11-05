@@ -1,4 +1,5 @@
 """天气查询工具 - 基于和风天气 API"""
+
 import json
 import logging
 import os
@@ -15,6 +16,7 @@ logger = logging.getLogger(__name__)
 # 严令禁止硬编码默认凭证，必须走环境变量
 _API_KEY_ID = os.getenv("QWEATHER_KID", "")
 _SUBJECT = os.getenv("QWEATHER_SUB", "")
+
 
 def _load_private_key() -> str | None:
     """加载 JWT 私钥"""
@@ -33,6 +35,7 @@ def _load_private_key() -> str | None:
     logger.warning("[WEATHER] 未找到和风天气私钥，天气工具将不可用")
     return None
 
+
 def _load_api_host() -> str:
     """加载 API Host"""
     env_host = os.getenv("QWEATHER_HOST")
@@ -45,8 +48,10 @@ def _load_api_host() -> str:
 
     return "devapi.qweather.com"
 
+
 _PRIVATE_KEY = _load_private_key()
 _API_HOST = _load_api_host()
+
 
 def _generate_jwt() -> str:
     """生成最新的 JWT（有效期 15 分钟）"""
@@ -64,6 +69,7 @@ def _generate_jwt() -> str:
     }
     key_headers = {"kid": _API_KEY_ID}
     return jwt.encode(key_payload, _PRIVATE_KEY, algorithm="EdDSA", headers=key_headers)
+
 
 @tool
 def get_weather(city: str) -> str:
@@ -96,12 +102,15 @@ def get_weather(city: str) -> str:
             return json.dumps({"success": False, "msg": f"未能获取 {city} 的天气数据"}, ensure_ascii=False)
 
         info = f"{now.get('text', '未知')}，气温{now.get('temp', '?')}摄氏度"
-        return json.dumps({
-            "success": True,
-            "city": city,
-            "info": info,
-            "tip": f"当前{city}的天气是{info.split('，')[0]}，适合做个好梦！",
-        }, ensure_ascii=False)
+        return json.dumps(
+            {
+                "success": True,
+                "city": city,
+                "info": info,
+                "tip": f"当前{city}的天气是{info.split('，')[0]}，适合做个好梦！",
+            },
+            ensure_ascii=False,
+        )
 
     except requests.RequestException as e:
         logger.exception(f"[WEATHER] 网络请求失败: {e}")

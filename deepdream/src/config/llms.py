@@ -21,6 +21,7 @@ LLM 核心配置文件
 
 （生产环境建议通过环境变量覆盖这些默认值，避免修改代码。）
 """
+
 import os
 
 LLM: str = os.getenv("DREAM_LLM_MODEL", "qwen-flash")

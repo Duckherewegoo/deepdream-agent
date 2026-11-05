@@ -1,4 +1,5 @@
 """输出节点 - 处理最终输出"""
+
 import logging
 import os
 from typing import Any
@@ -19,10 +20,7 @@ def output_node(state: AgentState) -> dict[str, Any]:  # 改成返回 dict
     error = state.get("error")
 
     # 倒序找最后一条 AI 消息
-    last_ai_message = next(
-        (msg for msg in reversed(messages) if isinstance(msg, AIMessage)),
-        None
-    )
+    last_ai_message = next((msg for msg in reversed(messages) if isinstance(msg, AIMessage)), None)
 
     # 兜底：如果没有找到任何 AI 消息
     if last_ai_message is None:
@@ -47,6 +45,7 @@ def output_node(state: AgentState) -> dict[str, Any]:  # 改成返回 dict
 
     # 只返回增量
     return {"final_output": final_output}
+
 
 def get_output_image_path(state: AgentState) -> str | None:
     """从状态中获取生成的图片路径，并确保文件真实存在且合法"""

@@ -1,4 +1,5 @@
 """LangGraph 图定义 - 核心图结构（重构优化版）"""
+
 import logging
 import threading
 import uuid
@@ -57,24 +58,14 @@ def build_graph():
 
         workflow.add_conditional_edges(
             "intent",
-            should_generate_dream, # 这个函数返回 "dream_gen" 或 "llm"
-            {
-                "dream_gen": "dream_gen",
-                "llm": "llm"
-            }
+            should_generate_dream,  # 这个函数返回 "dream_gen" 或 "llm"
+            {"dream_gen": "dream_gen", "llm": "llm"},
         )
 
         workflow.add_edge("dream_gen", "llm")
 
         # 将 llm 到 output 的死路，改成条件路由
-        workflow.add_conditional_edges(
-         "llm",
-         should_continue,
-            {
-                "tools": "tool_execution",
-                "end": "output"
-                }
-            )
+        workflow.add_conditional_edges("llm", should_continue, {"tools": "tool_execution", "end": "output"})
         # 工具执行完，回到 llm 继续生成最终回复
         workflow.add_edge("tool_execution", "llm")
         workflow.add_edge("output", END)
@@ -122,12 +113,9 @@ def run_graph(
     initial_state = create_initial_state(user_input, image_path, output_dir)
 
     session_thread_id = str(uuid.uuid4())
-    config = {
-        "recursion_limit": max_iterations,
-        "configurable": {"thread_id": session_thread_id}
-    }
+    config = {"recursion_limit": max_iterations, "configurable": {"thread_id": session_thread_id}}
 
-    result_state = dict(initial_state) # 兜底返回
+    result_state = dict(initial_state)  # 兜底返回
 
     try:
         final_state = app.invoke(initial_state, config=config)
